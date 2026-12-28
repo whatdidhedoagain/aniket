@@ -1,0 +1,56 @@
+---
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/600.css'
+import 'katex/dist/katex.min.css'
+import './style.css'
+const { frontmatter, title = frontmatter?.title } = Astro.props
+const base = import.meta.env.BASE_URL
+const descriptions = {
+  projects: 'Software projects and creative coding experiments.',
+  notes: 'Search my notes on math, programming and design.',
+  random: 'A scrapbook of colors, ideas and experiments.'
+}
+const description = frontmatter?.summary || descriptions[title] || 'Aniket’s projects, notes and experiments.'
+const pageTitle = title ? title+' · aniket' : 'aniket'
+const section = Astro.url.pathname.slice(base.length).split('/')[0]
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width"/>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description}/>
+    <meta property="og:title" content={pageTitle}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)}/>
+    <meta property="og:image" content={new URL(base+'last-horizon.webp', Astro.site)}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <link rel="icon" href={base+'favicon.svg'}/>
+    <link rel="alternate" type="application/rss+xml" title="aniket" href={base+'rss.xml'}/>
+  </head>
+  <body>
+    <header>
+      <a href={base} class="logo">~/aniket</a>
+      <nav>
+        {['home','projects','notes','random','now'].map(name =>
+          <a href={name === 'home' ? base : base+name+'/'} aria-current={(section || 'home') === name ? 'page' : undefined}>{name}</a>
+        )}
+      </nav>
+    </header>
+    <main>
+      {frontmatter && section !== "now" && <a href={base+section+'/'}>← {section}</a>}
+      {title && <h1>{title}</h1>}
+      <slot/>
+    </main>
+    <footer>
+      <a href={base+'rss.xml'}>RSS</a>
+      <details>
+        <summary>Shortcuts</summary>
+        <p>Alt + H home · P projects · N notes · R random · W now</p>
+        <p>Press / in Notes to search.</p>
+      </details>
+    </footer>
+    <script src="./controls.js"></script>
+  </body>
+</html>

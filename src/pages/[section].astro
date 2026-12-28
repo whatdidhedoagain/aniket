@@ -1,0 +1,50 @@
+---
+import Layout from '../Layout.astro'
+import { entries } from '../entries.js'
+
+export function getStaticPaths() {
+  return ['projects','notes','random'].map(section => ({params:{section}}))
+}
+
+const { section } = Astro.params
+const posts = entries.filter(post => post.url.startsWith(import.meta.env.BASE_URL+section+'/'))
+const tags = new Set(posts.flatMap(post => post.frontmatter.tags || []))
+---
+<Layout title={section}>
+  {section === 'notes' && <form role="search">
+    <input type="search" placeholder="Search notes…" aria-label="Search notes"/>
+    <select aria-label="Filter by tag">
+      <option value="">All tags</option>
+      {Array.from(tags).map(tag => <option>{tag}</option>)}
+    </select>
+  </form>}
+  {posts.map(post =>
+    <a class="row" href={post.url+'/'}
+      data-tags={post.frontmatter.tags?.join(',')}
+      data-content={section === 'notes' ? post.rawContent() : undefined}>
+      <strong>{post.frontmatter.title}</strong>
+      <span>{post.frontmatter.summary}</span>
+      <small>{post.frontmatter.date}</small>
+    </a>
+  )}
+  <p id="empty" hidden>No matching notes.</p>
+</Layout>
+<script>
+  const search = document.querySelector('input')
+  const tag = document.querySelector('select')
+  if (search && tag) {
+    const rows = document.querySelectorAll<HTMLAnchorElement>('.row')
+    function filter() {
+      const query = search.value.trim().toLowerCase()
+      for (const row of rows) {
+        const text = [row.textContent,row.dataset.content,row.dataset.tags].join(' ')
+        const matchesTag = !tag.value || row.dataset.tags?.split(',').includes(tag.value)
+        row.hidden = !matchesTag || !text.toLowerCase().includes(query)
+      }
+      document.getElementById('empty')!.hidden = !!document.querySelector('.row:not([hidden])')
+    }
+    search.form!.onsubmit = event => event.preventDefault()
+    search.oninput = tag.onchange = filter
+    filter()
+  }
+</script>

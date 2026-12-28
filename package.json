@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/silkscreen": "^6.0.0",
+    "astro": "^5.18.2",
+    "expr-eval-fork": "^3.0.3",
+    "katex": "^0.19.4",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  }
+}

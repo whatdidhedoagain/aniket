@@ -1,0 +1,22 @@
+---
+import Layout from '../Layout.astro'
+import { profile } from '../profile.js'
+const icons = {
+  projects:'M2 5h7l2 3h11v12H2Z',
+  notes:'M5 2h10l4 4v16H5Z M9 11h6 M9 15h6',
+  random:'M10 4l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z M19 1v6 M16 4h6'
+}
+---
+<Layout>
+  <div class="banner"><h1>aniket</h1></div>
+  <p>{profile.bio}</p>
+  {profile.github && <a href={profile.github}>GitHub</a>}
+  {profile.email && <a href={'mailto:'+profile.email}> Email</a>}
+  {Object.entries(icons).map(([name,path]) =>
+    <a class="row destination" href={import.meta.env.BASE_URL+name+'/'} id={name}>
+      <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d={path}/></svg>
+      <strong>{name}</strong>
+      <span aria-hidden="true">→</span>
+    </a>
+  )}
+</Layout>
